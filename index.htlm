@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StreetStyle - Tienda Urbana</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f5f0e8; /* beige claro */
+      color: #1c1c1c; /* negro suave */
+      padding: 20px;
+      text-align: center;
+      margin: 0;
+    }
+
+    h1 {
+      color: #000;
+      background-color: #e6ddc6; /* beige medio */
+      padding: 15px;
+      border-radius: 10px;
+      width: fit-content;
+      margin: 20px auto;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+
+    #productos {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .producto {
+      border: 1px solid #ccc;
+      background: #fffaf3; /* beige muy claro */
+      border-radius: 10px;
+      padding: 15px;
+      width: 230px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+    }
+
+    .producto:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+
+    .producto img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .producto h3 {
+      font-size: 1em;
+      color: #111;
+      margin-bottom: 5px;
+    }
+
+    .producto p {
+      margin: 4px 0;
+    }
+
+    .producto button {
+      background-color: #1c1c1c; /* negro */
+      border: none;
+      color: white;
+      padding: 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.3s;
+    }
+
+    .producto button:hover {
+      background-color: #333;
+    }
+
+    /* --- Carrito --- */
+    .carrito {
+      margin-top: 40px;
+      padding: 20px;
+      background: #fffaf3;
+      border-radius: 12px;
+      text-align: left;
+      display: inline-block;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    }
+
+    .carrito h2 {
+      color: #000;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .carrito button {
+      background-color: #1c1c1c;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .carrito button:hover {
+      background-color: #333;
+    }
+
+    .carrito button.vaciar {
+      background-color: #b83a3a; /* rojo oscuro */
+    }
+
+    .carrito button.vaciar:hover {
+      background-color: #a52a2a;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🛍️ StreetStyle - Tienda Urbana de Juan Andrés López</h1>
+
+  <div id="productos"></div>
+
+  <div class="carrito">
+    <h2>🧾 Carrito de Compras</h2>
+    <ul id="lista-carrito"></ul>
+    <p><strong>Total: $<span id="total">0.00</span> COP</strong></p>
+    <button class="vaciar" onclick="vaciarCarrito()">🧼 Vaciar Carrito</button>
+  </div>
+
+  <script>
+    const productos = [
+      { id: 1, nombre: "Hoodie “Black Street”", categoria: "Hoodies", precio: 120000, imagen: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSL2yQ9XqKuPjmCaAdCJW7u-tFujta3R5H_Mg&s" },
+      { id: 2, nombre: "Hoodie “Retro Gray”", categoria: "Hoodies", precio: 115000, imagen: "https://dsrcv.com/cdn/shop/files/vintagegreyhoodie.jpg?v=1756292854" },
+      { id: 3, nombre: "Gorra “NYC Flat”", categoria: "Gorras", precio: 75000, imagen: "https://static.caphunters.cy/43776-large_default/new-era-flat-brim-9fifty-floral-new-york-yankees-mlb-white-and-blue-snapback-cap.webp" },
+      { id: 4, nombre: "Gorra “Classic White”", categoria: "Gorras", precio: 70000, imagen: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQdvuOQl8X4B_VVjNSPfsaMy50Tx0pdPaYFAg&s" },
+      { id: 5, nombre: "Buso Oversize “Storm”", categoria: "Busos oversize", precio: 95000, imagen: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcToaXU-ipOyiGe7B-_yEDddqcK8KKFvWLXiOg&s" },
+      { id: 6, nombre: "Buso Oversize “Skyline”", categoria: "Busos oversize", precio: 99000, imagen: "https://acdn-us.mitiendanube.com/stores/903/627/products/skyline-hoodie-back-36f2fdf3286df4ec7917585505648360-1024-1024.png" }
+    ];
+
+    let carrito = [];
+
+    const contenedor = document.getElementById('productos');
+    const listaCarrito = document.getElementById('lista-carrito');
+    const total = document.getElementById('total');
+
+    function mostrarProductos() {
+      productos.forEach(p => {
+        const div = document.createElement('div');
+        div.classList.add('producto');
+        div.innerHTML = `
+          <img src="${p.imagen}" alt="${p.nombre}">
+          <h3>${p.nombre}</h3>
+          <p>${p.categoria}</p>
+          <p><strong>$${p.precio.toLocaleString('es-CO')} COP</strong></p>
+          <button onclick="agregarAlCarrito(${p.id})">🛒 Agregar</button>
+        `;
+        contenedor.appendChild(div);
+      });
+    }
+
+    function agregarAlCarrito(id) {
+      const producto = productos.find(p => p.id === id);
+      carrito.push(producto);
+      actualizarCarrito();
+    }
+
+    function actualizarCarrito() {
+      listaCarrito.innerHTML = '';
+      carrito.forEach((item, index) => {
+        const li = document.createElement('li');
+        li.textContent = `${item.nombre} - $${item.precio.toLocaleString('es-CO')} COP`;
+        li.innerHTML += ` <button onclick="eliminarDelCarrito(${index})">❌</button>`;
+        listaCarrito.appendChild(li);
+      });
+
+      const totalCompra = carrito.reduce((acc, item) => acc + item.precio, 0);
+      total.textContent = totalCompra.toLocaleString('es-CO');
+    }
+
+    function eliminarDelCarrito(index) {
+      carrito.splice(index, 1);
+      actualizarCarrito();
+    }
+
+    function vaciarCarrito() {
+      carrito = [];
+      actualizarCarrito();
+    }
+
+    mostrarProductos();
+  </script>
+
+</body>
+</html>
